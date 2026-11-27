@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sony α7R III — 2.6K 12-bit cRAW 虚拟相机工作台</title>
+<style>
+  :root {
+    --bg: #0b0d11;
+    --panel: #141821;
+    --panel-border: #252c3a;
+    --sony-orange: #ff6b1a;
+    --rec-red: #ff2d3b;
+    --dma-green: #18e089;
+    --adma-cyan: #22d3ee;
+    --warn-amber: #ffb020;
+    --text: #eef2f8;
+    --muted: #8d99ae;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0; padding: 18px 22px;
+    background: radial-gradient(circle at 20% 0%, #171d2b 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+  .badge {
+    background: rgba(255,107,26,0.16); color: var(--sony-orange);
+    border: 1px solid rgba(255,107,26,0.45);
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .sub-info { font-size: 12.5px; color: var(--muted); }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 790px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1320px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  /* ==================== 1:1 Sony α7R III Rear Body Chassis ==================== */
+  .camera-shell {
+    background: linear-gradient(165deg, #272a30 0%, #181a1f 55%, #121418 100%);
+    border: 2px solid #353a43;
+    border-radius: 26px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 24px 55px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.12);
+    position: relative;
+  }
+  .cam-top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; padding: 0 6px;
+  }
+  .top-left-btns { display: flex; gap: 10px; align-items: center; }
+  .evf-hump {
+    background: #101216; border: 1px solid #323741;
+    padding: 5px 22px; border-radius: 10px;
+    text-align: center; letter-spacing: 2.5px; font-weight: 700; font-size: 14px; color: #dcdcdc;
+  }
+  .alpha-tag { color: var(--sony-orange); font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+
+  .hw-btn {
+    background: linear-gradient(180deg, #32363f 0%, #202329 100%);
+    color: #e6eaf2; border: 1px solid #454b57;
+    border-radius: 18px; padding: 6px 14px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.6px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition: transform 0.08s, border-color 0.15s;
+  }
+  .hw-btn:hover { border-color: #7b8496; }
+  .hw-btn:active { transform: translateY(1.5px); }
+  .hw-btn.active-btn { border-color: var(--sony-orange); color: var(--sony-orange); }
+
+  .movie-btn-wrap {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .movie-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #464b55, #1f2228);
+    border: 2px solid #565c68;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.2);
+    transition: transform 0.08s, box-shadow 0.2s;
+  }
+  .movie-btn:active { transform: scale(0.94); }
+  .movie-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff5c67, #c81020);
+    box-shadow: 0 0 8px rgba(255,45,59,0.7);
+  }
+  .movie-btn.recording {
+    border-color: var(--rec-red);
+    box-shadow: 0 0 18px rgba(255,45,59,0.75);
+  }
+
+  .cam-body-main {
+    display: grid;
+    grid-template-columns: 568px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+
+  /* Rear 3.0" Tilting LCD Frame */
+  .lcd-bezel {
+    background: #050608;
+    border: 3px solid #2c3038;
+    border-radius: 8px;
+    padding: 6px;
+    position: relative;
+    box-shadow: inset 0 0 12px #000;
+  }
+  .lcd-screen {
+    width: 550px; height: 366px;
+    position: relative; overflow: hidden;
+    background: #000;
+  }
+  #evfCanvas {
+    width: 550px; height: 366px; display: block;
+  }
+
+  /* Authentic Sony 7-Tab Menu Overlay inside LCD */
+  .sony-menu {
+    position: absolute; inset: 0;
+    background: rgba(14, 15, 19, 0.96);
+    display: none; flex-direction: column;
+    font-size: 12.5px;
+  }
+  .sony-menu.open { display: flex; }
+  .menu-tabs {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    background: #1d2028; border-bottom: 2px solid var(--sony-orange);
+  }
+  .m-tab {
+    padding: 7px 0; text-align: center; font-size: 11.5px; color: #8b92a2;
+    border-right: 1px solid #2b2f3a;
+  }
+  .m-tab.active {
+    background: var(--sony-orange); color: #111; font-weight: 800;
+  }
+  .menu-subbar {
+    display: flex; justify-content: space-between;
+    padding: 6px 14px; background: #151820; color: #cfd5e2;
+    border-bottom: 1px solid #282d39; font-size: 11.5px;
+  }
+  .menu-rows { flex: 1; padding: 6px 0; }
+  .m-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px; border-bottom: 1px solid #1e222c;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .m-row:hover, .m-row.selected {
+    background: rgba(255, 107, 26, 0.20);
+    border-left: 3px solid var(--sony-orange);
+    padding-left: 13px;
+  }
+  .m-val { color: var(--sony-orange); font-weight: 700; }
+  .menu-footer {
+    padding: 7px 14px; background: #12141a; color: #8b93a5;
+    font-size: 11px; display: flex; justify-content: space-between;
+    border-top: 1px solid #262b36;
+  }
+
+  /* Right-side tactile control cluster */
+  .cam-controls-right {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .right-top-row { display: flex; gap: 8px; }
+  .dpad-wheel {
+    width: 128px; height: 128px; border-radius: 50%;
+    background: conic-gradient(#2a2e36, #1d2026, #2d313a, #1c1f25, #2a2e36);
+    border: 3px solid #3f4552;
+    position: relative;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.12);
+  }
+  .wheel-dir {
+    position: absolute; background: transparent; border: none; color: #c7cdd9;
+    font-size: 10px; font-weight: 700; cursor: pointer; padding: 6px;
+  }
+  .wheel-dir:hover { color: var(--sony-orange); }
+  .w-up    { top: 5px; left: 50%; transform: translateX(-50%); }
+  .w-down  { bottom: 5px; left: 50%; transform: translateX(-50%); }
+  .w-left  { left: 6px; top: 50%; transform: translateY(-50%); }
+  .w-right { right: 6px; top: 50%; transform: translateY(-50%); }
+  .wheel-ok {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(180deg, #353a44, #20232a);
+    border: 1.5px solid #555c6b; color: #fff; font-size: 11px; font-weight: 700;
+    cursor: pointer;
+  }
+  .wheel-ok:active { transform: translate(-50%, -50%) scale(0.95); }
+
+  .access-lamp-wrap {
+    display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted);
+  }
+  .access-lamp {
+    width: 10px; height: 10px; border-radius: 50%; background: #2a2e36;
+    transition: background 0.08s, box-shadow 0.08s;
+  }
+  .access-lamp.busy {
+    background: var(--rec-red); box-shadow: 0 0 10px var(--rec-red);
+  }
+
+  .dropzone {
+    margin-top: 12px; padding: 10px 14px;
+    border: 1.5px dashed #3b4458; border-radius: 10px;
+    background: rgba(20, 25, 36, 0.7);
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; color: #b8c2d6; cursor: pointer;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--sony-orange); color: #fff;
+    background: rgba(255,107,26,0.10);
+  }
+
+  /* ==================== Right-Side Hardware X-Ray Panel ==================== */
+  .xray-col { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .card-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13.5px; font-weight: 700; margin-bottom: 10px;
+  }
+  .ring-grid {
+    display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px;
+    margin-bottom: 10px;
+  }
+  .slot-cell {
+    height: 22px; border-radius: 4px;
+    background: #1d2330; border: 1px solid #2b3346;
+    font-size: 9.5px; color: #6c778f;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    transition: background 0.08s, transform 0.08s;
+  }
+  .slot-cell.disabled { opacity: 0.22; }
+  .slot-cell.dirty {
+    background: rgba(24, 224, 137, 0.26); border-color: var(--dma-green); color: #d8ffec;
+  }
+  .slot-cell.flushed {
+    background: rgba(34, 211, 238, 0.35); border-color: var(--adma-cyan); color: #fff;
+  }
+  .slot-cell.head {
+    background: var(--sony-orange); border-color: #fff; color: #111; font-weight: 800;
+    transform: scale(1.06);
+  }
+  .legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+
+  .speed-presets { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .sp-chip {
+    background: #1d2433; border: 1px solid #323c52; color: #dce3f0;
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+  }
+  .sp-chip:hover { border-color: var(--adma-cyan); }
+  .sp-chip.danger:hover { border-color: var(--rec-red); }
+  input[type="range"] { width: 100%; accent-color: var(--sony-orange); cursor: pointer; }
+
+  .kv-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  }
+  .kv-item {
+    display: flex; justify-content: space-between;
+    background: #0f131b; padding: 6px 10px; border-radius: 6px; border: 1px solid #1f2636;
+  }
+  .kv-k { color: var(--muted); }
+  .kv-v { color: var(--adma-cyan); font-weight: 600; }
+
+  .export-btn {
+    width: 100%; margin-top: 10px; padding: 11px 16px;
+    background: linear-gradient(90deg, #ff6b1a, #ff3d47);
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255,90,35,0.35);
+  }
+  .export-btn:hover { filter: brightness(1.08); }
+  .export-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .path-box {
+    margin-top: 8px; padding: 8px 10px; border-radius: 7px;
+    background: #0d1017; border: 1px solid #232b3d;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; color: #b9c5dc; word-break: break-all; user-select: text;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Sony α7R III — 2.6K 12-bit cRAW 虚拟相机工作台</h1>
+    <span class="badge">Pure-RAM C11 引擎实时驱动</span>
+  </div>
+  <div class="sub-info" id="sceneHeader">传感器场景加载中...</div>
+</header>
+
+<div class="workspace">
+  <!-- LEFT: 1:1 Sony α7R III Camera Back -->
+  <div>
+    <div class="camera-shell">
+      <div class="cam-top-bar">
+        <div class="top-left-btns">
+          <button class="hw-btn" id="btnMenu" onclick="toggleMenu()">MENU</button>
+          <button class="hw-btn" onclick="toggleGuides()">DISP 辅助线</button>
+        </div>
+        <div class="evf-hump">SONY</div>
+        <div class="movie-btn-wrap">
+          <span class="alpha-tag">α7R III</span>
+          <div class="movie-btn" id="btnMovie" onclick="pressMovie()" title="按下开始/停止 12-bit cRAW 录制 (快捷键 R)">
+            <div class="movie-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cam-body-main">
+        <div class="lcd-bezel">
+          <div class="lcd-screen">
+            <canvas id="evfCanvas" width="550" height="366"></canvas>
+
+            <!-- Sony 7-Tab Menu Overlay -->
+            <div class="sony-menu" id="sonyMenu">
+              <div class="menu-tabs">
+                <div class="m-tab">📷 1</div>
+                <div class="m-tab">🎥 2</div>
+                <div class="m-tab">🌐 3</div>
+                <div class="m-tab">▶️ 4</div>
+                <div class="m-tab">🧰 5</div>
+                <div class="m-tab">⭐ 6</div>
+                <div class="m-tab active">⚡ 7 cRAW</div>
+              </div>
+              <div class="menu-subbar">
+                <span>纯内存 12-bit cRAW 视频扩展 (零刷机模式)</span>
+                <span>1/1</span>
+              </div>
+              <div class="menu-rows" id="menuRows">
+                <div class="m-row selected" onclick="selectAndCycle(0)">
+                  <span>1. Pure-RAM cRAW 录制总开关</span>
+                  <span class="m-val" id="mValEnable">开启 (STBY)</span>
+                </div>
+                <div class="m-row" onclick="selectAndCycle(1)">
+                  <span>2. 传感器原生裁切规格 (4KB 对齐)</span>
+                  <span class="m-val" id="mValPreset">2.6K 16:9 23.98p</span>
+                </div>
+                <div class="m-row" onclick="selectAndCycle(2)">
+                  <span>3. Dmm 0x0321 环形帧池大小</span>
+                  <span class="m-val" id="mValRing">64 帧 (249 MiB)</span>
+                </div>
+                <div class="m-row" onclick="selectAndCycle(3)">
+                  <span>4. ProISP 48kHz 立体声 WAV 同步内录</span>
+                  <span class="m-val" id="mValWav">开启 (16-bit 2ch)</span>
+                </div>
+              </div>
+              <div class="menu-footer">
+                <span>▲▼ 选择项目 · ◀▶ 或点击切换参数</span>
+                <span>按 [MENU] 返回实时取景</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cam-controls-right">
+          <div class="right-top-row">
+            <button class="hw-btn" onclick="pressMovie()" id="recQuickLabel">● REC 键</button>
+          </div>
+
+          <div class="dpad-wheel">
+            <button class="wheel-dir w-up" onclick="wheelNav(-1)">DISP ▲</button>
+            <button class="wheel-dir w-down" onclick="wheelNav(1)">▼</button>
+            <button class="wheel-dir w-left" onclick="wheelCycle(-1)">◀</button>
+            <button class="wheel-dir w-right" onclick="wheelCycle(1)">ISO ▶</button>
+            <button class="wheel-ok" onclick="wheelCycle(1)">OK</button>
+          </div>
+
+          <div class="access-lamp-wrap">
+            <div class="access-lamp" id="sdLamp"></div>
+            <span>Slot 1 UHS-II 写卡灯</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <label class="dropzone" id="arwDropzone">
+      <span>📂 <strong>更换镜头前的真实画面</strong>：把任意索尼 A7R3 已压缩 <code>.ARW</code> 照片拖到这里（或点击选择文件）</span>
+      <input type="file" id="arwFileInput" accept=".arw,.ARW" style="display:none" onchange="handleArwInput(this.files)" />
+    </label>
+  </div>
+
+  <!-- RIGHT: Real-time BIONZ X / LIRO Hardware X-Ray -->
+  <div class="xray-col">
+    <!-- Card 1: 64-Slot Ring Buffer -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧠 DDR1 (<code>0x80000000:uc</code>) 64 槽 3D 环形 DMA 实时透视仪</span>
+        <span id="ringStatText" style="color:var(--dma-green);font-family:monospace;">水位: 0 / 64 帧</span>
+      </div>
+      <div class="ring-grid" id="ringGrid"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--sony-orange)"></i>CamAif 当前写入头</span>
+        <span><i class="dot" style="background:var(--dma-green)"></i>待落盘 RAW 帧 (4.08MB/格)</span>
+        <span><i class="dot" style="background:var(--adma-cyan)"></i>ADMA2 8帧整批零折断落盘</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Virtual SD Card Speed Stress Slider -->
+    <div class="card">
+      <div class="card-title">
+        <span>💾 Slot 1 UHS-II 虚拟存储卡限速压测（实时驱动 C11 掉帧保护）</span>
+        <span id="sdRateCompare" style="font-family:monospace;color:var(--adma-cyan);">250 MB/s &gt; 需求 98.0 MB/s</span>
+      </div>
+      <div class="speed-presets">
+        <button class="sp-chip" onclick="setSdSpeed(250)">🚀 UHS-II V90 (250 MB/s)</button>
+        <button class="sp-chip" onclick="setSdSpeed(150)">✅ UHS-II V60 (150 MB/s)</button>
+        <button class="sp-chip danger" onclick="setSdSpeed(45)">⚠️ 劣质慢卡压测 (45 MB/s 触发防死机跳帧!)</button>
+      </div>
+      <input type="range" id="sdSlider" min="30" max="300" step="5" value="250" oninput="onSdSlider(this.value)" />
+    </div>
+
+    <!-- Card 3: Live CamRdc & LIRO Registers -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔬 CamRdc (<code>0xFC080000</code>) / SubDMA (<code>0xFC0A9000</code>) 与 LIRO 计数器</span>
+        <span style="font-size:11.5px;color:var(--muted);">ARMv7 驻留总占: ~35.0 KiB / 872.0 KiB</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv-item"><span class="kv-k">driveMode / ENC</span><span class="kv-v" id="regMode">0x17 / 0x00000002</span></div>
+        <div class="kv-item"><span class="kv-k">RDC OUT_SIZE</span><span class="kv-v" id="regOut">0x06000A60</span></div>
+        <div class="kv-item"><span class="kv-k">RDC HCROP</span><span class="kv-v" id="regCrop">0x00000000</span></div>
+        <div class="kv-item"><span class="kv-k">write_seq / read_seq</span><span class="kv-v" id="regSeq">0 / 0</span></div>
+        <div class="kv-item"><span class="kv-k">ADMA2 零拷贝批次数</span><span class="kv-v" id="regAdma">0 次 (对齐错误: 0)</span></div>
+        <div class="kv-item"><span class="kv-k">防死机安全跳帧 (DROP)</span><span class="kv-v" id="regDrop">0 帧</span></div>
+      </div>
+    </div>
+
+    <!-- Card 4: Real Output & 1-Click DaVinci Resolve CinemaDNG Export -->
+    <div class="card">
+      <div class="card-title">
+        <span>🎬 真实落盘文件与达芬奇 CinemaDNG 一键音画合包</span>
+        <span id="clipBadge" style="font-size:12px;color:var(--sony-orange);">等待录制首条素材</span>
+      </div>
+      <div class="path-box" id="crawPathBox">按下左侧相机右上角红色【MOVIE】键录制几秒，再按一次停止，即可生成真实 8.3 规范 .CRW + 48kHz .WAV 文件！</div>
+      <button class="export-btn" id="btnExportDng" onclick="unpackCinemaDng()" disabled>
+        ⚡ 一键极速解包为达芬奇 .cinemadng 音画同步视频包
+      </button>
+      <div class="path-box" id="dngResultBox" style="display:none;border-color:var(--dma-green);color:#d7ffeb;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESET_NAMES = [
+  "2.6K 16:9 23.98p (97.8 MB/s)",
+  "2.6K 16:9 25.00p (102.0 MB/s)",
+  "2.6K Scope 59.94p (163.0 MB/s)",
+  "3.7K Scope 23.98p (135.5 MB/s)",
+  "3.2K 16:9 23.98p (137.5 MB/s)",
+  "2.5K HFR 119.88p (311.8 MB/s)"
+];
+
+let menuOpen = false;
+let menuIdx = 0;
+let showGuides = true;
+let wavSync = 1;
+let latestTel = null;
+let loadedSceneVer = 0;
+const sceneImg = new Image();
+let sceneReady = false;
+sceneImg.onload = () => { sceneReady = true; };
+
+// Build 64 ring cells once
+const ringGrid = document.getElementById("ringGrid");
+const slotEls = [];
+for (let i = 0; i < 64; i++) {
+  const d = document.createElement("div");
+  d.className = "slot-cell";
+  d.textContent = String(i).padStart(2, "0");
+  ringGrid.appendChild(d);
+  slotEls.push(d);
+}
+
+// WebAudio 1kHz sync slate pip & tactile shutter beep
+let audioCtx = null;
+function playBeep(freq, durMs, gainVal = 0.08) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durMs / 1000);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + durMs / 1000);
+  } catch (_) {}
+}
+
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  document.getElementById("sonyMenu").classList.toggle("open", menuOpen);
+  document.getElementById("btnMenu").classList.toggle("active-btn", menuOpen);
+  playBeep(680, 35, 0.04);
+}
+
+function toggleGuides() {
+  showGuides = !showGuides;
+  playBeep(760, 30, 0.03);
+}
+
+function renderMenuSelection() {
+  const rows = document.querySelectorAll("#menuRows .m-row");
+  rows.forEach((r, idx) => r.classList.toggle("selected", idx === menuIdx));
+}
+
+function wheelNav(delta) {
+  if (!menuOpen) { toggleMenu(); return; }
+  menuIdx = (menuIdx + delta + 4) % 4;
+  renderMenuSelection();
+  playBeep(620, 25, 0.03);
+}
+
+function selectAndCycle(idx) {
+  menuIdx = idx;
+  renderMenuSelection();
+  wheelCycle(1);
+}
+
+async function wheelCycle(dir) {
+  if (!latestTel) return;
+  if (!menuOpen) { toggleMenu(); return; }
+  if (latestTel.state === 3) return; // Lock presets during active REC
+
+  let enabled = latestTel.state !== 0 ? 1 : 0;
+  let preset = latestTel.preset_id;
+  let ring = latestTel.ring_frames;
+
+  if (menuIdx === 0) enabled = enabled ? 0 : 1;
+  else if (menuIdx === 1) preset = (preset + dir + PRESET_NAMES.length) % PRESET_NAMES.length;
+  else if (menuIdx === 2) ring = (ring === 64) ? 32 : (ring === 32 ? 16 : 64);
+  else if (menuIdx === 3) wavSync = wavSync ? 0 : 1;
+
+  playBeep(820, 35, 0.04);
+  try {
+    const r = await fetch("/api/configure", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        enabled, preset_id: preset, ring_frames: ring,
+        wav_sync: wavSync, sd_speed_mb_s: Number(document.getElementById("sdSlider").value)
+      })
+    });
+    const data = await r.json();
+    if (data && data.telemetry) applyTelemetry(data.telemetry);
+  } catch (_) {}
+}
+
+async function pressMovie() {
+  if (menuOpen) {
+    menuOpen = false;
+    document.getElementById("sonyMenu").classList.remove("open");
+    document.getElementById("btnMenu").classList.remove("active-btn");
+  }
+  const wasRec = latestTel && latestTel.state === 3;
+  playBeep(wasRec ? 520 : 1000, wasRec ? 90 : 75, 0.09);
+  try {
+    const r = await fetch("/api/rec_toggle", {method: "POST"});
+    const data = await r.json();
+    if (data.telemetry) applyTelemetry(data.telemetry);
+  } catch (_) {}
+}
+
+async function setSdSpeed(mb) {
+  document.getElementById("sdSlider").value = mb;
+  await onSdSlider(mb);
+}
+
+async function onSdSlider(val) {
+  try {
+    await fetch("/api/configure", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({sd_speed_mb_s: Number(val), wav_sync: wavSync})
+    });
+  } catch (_) {}
+}
+
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => (
+    {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]
+  ));
+}
+
+async function unpackCinemaDng() {
+  const btn = document.getElementById("btnExportDng");
+  const box = document.getElementById("dngResultBox");
+  btn.disabled = true;
+  btn.textContent = "⏳ 正在调用 Apple Clang -O3 原生 C 引擎极速解包...";
+  try {
+    const r = await fetch("/api/unpack", {method: "POST"});
+    const res = await r.json();
+    box.style.display = "block";
+    if (res.ok) {
+      playBeep(1200, 90, 0.07);
+      box.innerHTML = `✅ <strong>${escHtml(res.summary)}</strong><br/>可直接拖入达芬奇媒体池文件夹：<br/><code>${escHtml(res.cinemadng_path)}</code>`;
+    } else {
+      box.innerHTML = `⚠️ ${escHtml(res.error)}`;
+    }
+  } catch (err) {
+    box.style.display = "block";
+    box.innerHTML = `❌ 请求失败: ${escHtml(err && err.message ? err.message : String(err))}`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ 一键极速解包为达芬奇 .cinemadng 音画同步视频包";
+  }
+}
+
+function applyTelemetry(t) {
+  latestTel = t;
+  if (typeof t.wav_sync !== "undefined") {
+    wavSync = t.wav_sync ? 1 : 0;
+  }
+  if (t.scene_version !== loadedSceneVer) {
+    loadedSceneVer = t.scene_version;
+    sceneImg.src = `/api/scene.bmp?v=${loadedSceneVer}&t=${Date.now()}`;
+  }
+  document.getElementById("sceneHeader").textContent = `当前传感器源: ${t.scene_name}`;
+
+  const isRec = (t.state === 3);
+  document.getElementById("btnMovie").classList.toggle("recording", isRec);
+  document.getElementById("recQuickLabel").textContent = isRec ? "■ 停止录制" : "● REC 键";
+
+  // Update menu labels
+  document.getElementById("mValEnable").textContent = (t.state === 0) ? "关闭 (OFF)" : "开启 (STBY)";
+  document.getElementById("mValPreset").textContent = PRESET_NAMES[t.preset_id] || PRESET_NAMES[0];
+  const ringMb = (t.ring_frames === 64) ? "249 MiB" : (t.ring_frames === 32 ? "124.5 MiB" : "62.3 MiB");
+  document.getElementById("mValRing").textContent = `${t.ring_frames} 帧 (${ringMb})`;
+  document.getElementById("mValWav").textContent = wavSync ? "开启 (48kHz 16-bit 2ch)" : "关闭";
+
+  // Update 64-slot ring visualization
+  let flushedAny = false;
+  for (let i = 0; i < 64; i++) {
+    const st = t.slot_states[i];
+    let cls = "slot-cell";
+    if (st === 255) cls += " disabled";
+    else if (st === 3) cls += " head";
+    else if (st === 1) cls += " dirty";
+    else if (st === 2) { cls += " flushed"; flushedAny = true; }
+    slotEls[i].className = cls;
+  }
+  document.getElementById("sdLamp").classList.toggle("busy", isRec && (flushedAny || (t.write_seq % 4 === 0)));
+
+  const occPct = Math.round((t.ring_occupancy / Math.max(1, t.ring_frames)) * 100);
+  const ringEl = document.getElementById("ringStatText");
+  ringEl.textContent = `水位: ${t.ring_occupancy} / ${t.ring_frames} 帧 (${occPct}%)`;
+  ringEl.style.color = occPct > 80 ? "var(--rec-red)" : (occPct > 45 ? "var(--warn-amber)" : "var(--dma-green)");
+
+  const cmpEl = document.getElementById("sdRateCompare");
+  const enough = t.sd_speed_mb_s >= t.stream_rate_mb_s;
+  cmpEl.textContent = `卡速 ${t.sd_speed_mb_s.toFixed(0)} MB/s ${enough ? '≥' : '<'} 需求 ${t.stream_rate_mb_s.toFixed(1)} MB/s`;
+  cmpEl.style.color = enough ? "var(--adma-cyan)" : "var(--rec-red)";
+
+  // Registers & counters
+  document.getElementById("regMode").textContent = `${t.drive_mode} / ${t.regs.enc_mode}`;
+  document.getElementById("regOut").textContent  = `${t.regs.out_size} (${t.out_w}x${t.out_h})`;
+  document.getElementById("regCrop").textContent = t.regs.hcrop;
+  document.getElementById("regSeq").textContent  = `${t.write_seq} / ${t.read_seq}`;
+  document.getElementById("regAdma").textContent = `${t.adma2_calls} 次 (对齐错误: ${t.align_errors})`;
+  const dropEl = document.getElementById("regDrop");
+  dropEl.textContent = `${t.dropped_frames} 帧`;
+  dropEl.style.color = t.dropped_frames > 0 ? "var(--warn-amber)" : "var(--dma-green)";
+
+  // Output clip info
+  if (t.last_craw_path) {
+    document.getElementById("clipBadge").textContent = isRec
+      ? `🔴 正在写入第 #${t.clip_index} 条素材 (${t.written_frames} 帧)...`
+      : `✅ 已完成第 #${t.clip_index} 条素材 (${t.written_frames} 帧 + ${t.wav_samples} 采样点)`;
+    document.getElementById("crawPathBox").innerHTML =
+      `<strong>RAW 视频流</strong>: ${escHtml(t.last_craw_path)}<br/>` +
+      (t.last_wav_path ? `<strong>同步立体声</strong>: ${escHtml(t.last_wav_path)}` : "");
+    document.getElementById("btnExportDng").disabled = isRec || (t.written_frames === 0);
+  }
+}
+
+// EVF LiveView 60fps Renderer
+const canvas = document.getElementById("evfCanvas");
+const ctx = canvas.getContext("2d");
+
+function drawEvf() {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = "#06080c";
+  ctx.fillRect(0, 0, W, H);
+
+  if (sceneReady && latestTel) {
+    const aspect = latestTel.out_w / Math.max(1, latestTel.out_h);
+    let drawW = W, drawH = Math.round(W / aspect);
+    if (drawH > H - 56) {
+      drawH = H - 56;
+      drawW = Math.round(drawH * aspect);
+    }
+    const dx = Math.round((W - drawW) / 2);
+    const dy = Math.round((H - drawH) / 2);
+
+    const iw = sceneImg.naturalWidth, ih = sceneImg.naturalHeight;
+    let sw = Math.min(iw, Math.max(32, iw * latestTel.crop_norm_w));
+    const sh = Math.min(ih, Math.max(32, sw / aspect));
+    sw = Math.min(iw, Math.max(32, sh * aspect));
+    const sx = Math.max(0, Math.min(iw - sw, latestTel.pan_norm_x * iw - sw / 2));
+    const sy = Math.max(0, Math.min(ih - sh, latestTel.pan_norm_y * ih - sh / 2));
+
+    ctx.drawImage(sceneImg, sx, sy, sw, sh, dx, dy, drawW, drawH);
+
+    if (showGuides) {
+      // Rule of thirds grid
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.lineWidth = 1;
+      for (let k = 1; k <= 2; k++) {
+        ctx.beginPath();
+        ctx.moveTo(dx + (drawW * k) / 3, dy); ctx.lineTo(dx + (drawW * k) / 3, dy + drawH);
+        ctx.moveTo(dx, dy + (drawH * k) / 3); ctx.lineTo(dx + drawW, dy + (drawH * k) / 3);
+        ctx.stroke();
+      }
+      // Simulated Sony Real-time Eye-AF green box
+      const afX = dx + drawW * (0.48 + 0.08 * Math.sin(Date.now() / 650));
+      const afY = dy + drawH * (0.44 + 0.05 * Math.cos(Date.now() / 820));
+      ctx.strokeStyle = "#19f06c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(afX - 22, afY - 22, 44, 44);
+      ctx.fillStyle = "#19f06c";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText("Eye-AF", afX - 22, afY - 26);
+    }
+  }
+
+  // Top Sony EVF HUD bar
+  ctx.fillStyle = "rgba(0,0,0,0.62)";
+  ctx.fillRect(0, 0, W, 28);
+  const isRec = latestTel && latestTel.state === 3;
+  ctx.fillStyle = isRec ? "#ff2d3b" : "#9aa4b8";
+  ctx.font = "bold 12px monospace";
+  ctx.fillText(isRec ? "● REC" : "■ STBY", 12, 18);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(latestTel ? `RAW 12-bit  ${latestTel.out_w}x${latestTel.out_h}  ${latestTel.fps.toFixed(2)}p` : "INIT", 78, 18);
+  ctx.fillStyle = "#18e089";
+  ctx.fillText("SLOT1 UHS-II  🔋98%", W - 155, 18);
+
+  // Bottom Sony EVF HUD bar + Tab 7 OSD + Stereo VU Meter
+  ctx.fillStyle = "rgba(0,0,0,0.72)";
+  ctx.fillRect(0, H - 34, W, 34);
+  ctx.fillStyle = "#ffd166";
+  ctx.font = "bold 11.5px monospace";
+  ctx.fillText(latestTel ? latestTel.osd_line : "cRAW STBY", 10, H - 13);
+
+  // Stereo L/R VU Bars
+  if (latestTel) {
+    const mapDb = (db) => Math.max(0, Math.min(1, (db + 60) / 60));
+    const lv = mapDb(latestTel.audio_peak_l_db);
+    const rv = mapDb(latestTel.audio_peak_r_db);
+    const bx = W - 118, bw = 96;
+    ctx.fillStyle = "#252b38";
+    ctx.fillRect(bx, H - 25, bw, 6);
+    ctx.fillRect(bx, H - 15, bw, 6);
+    ctx.fillStyle = lv > 0.82 ? "#ff4d5a" : "#18e089";
+    ctx.fillRect(bx, H - 25, bw * lv, 6);
+    ctx.fillStyle = rv > 0.82 ? "#ff4d5a" : "#18e089";
+    ctx.fillRect(bx, H - 15, bw * rv, 6);
+    ctx.fillStyle = "#b8c2d6";
+    ctx.font = "9px monospace";
+    ctx.fillText("L", bx - 10, H - 19);
+    ctx.fillText("R", bx - 10, H - 9);
+  }
+
+  requestAnimationFrame(drawEvf);
+}
+
+// Drag & Drop .ARW support
+const dz = document.getElementById("arwDropzone");
+dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+dz.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  if (e.dataTransfer.files.length) handleArwInput(e.dataTransfer.files);
+});
+
+async function handleArwInput(files) {
+  if (!files || !files.length) return;
+  const f = files[0];
+  document.getElementById("sceneHeader").textContent = `正在解码冲印 ${f.name}...`;
+  try {
+    const buf = await f.arrayBuffer();
+    const r = await fetch("/api/upload_arw", {
+      method: "POST",
+      headers: {"X-Filename": encodeURIComponent(f.name)},
+      body: buf
+    });
+    const res = await r.json();
+    if (!res.ok) {
+      document.getElementById("sceneHeader").textContent = `⚠️ 上传失败: ${res.error || "加载 .ARW 失败"}`;
+      alert(res.error || "加载 .ARW 失败");
+    } else if (res.telemetry) {
+      applyTelemetry(res.telemetry);
+    }
+  } catch (err) {
+    document.getElementById("sceneHeader").textContent = `⚠️ 上传失败: ${err && err.message ? err.message : String(err)}`;
+  } finally {
+    const inp = document.getElementById("arwFileInput");
+    if (inp) inp.value = "";
+  }
+}
+
+window.addEventListener("keydown", (e) => {
+  if (e.key === "m" || e.key === "M") toggleMenu();
+  else if (e.key === "r" || e.key === "R") pressMovie();
+  else if (menuOpen && e.key === "ArrowUp") { e.preventDefault(); wheelNav(-1); }
+  else if (menuOpen && e.key === "ArrowDown") { e.preventDefault(); wheelNav(1); }
+  else if (menuOpen && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault(); wheelCycle(e.key === "ArrowRight" ? 1 : -1);
+  }
+});
+
+async function pollLoop() {
+  try {
+    const r = await fetch("/api/telemetry");
+    if (r.ok) {
+      const t = await r.json();
+      applyTelemetry(t);
+    }
+  } catch (_) {}
+  setTimeout(pollLoop, 75);
+}
+
+requestAnimationFrame(drawEvf);
+pollLoop();
+</script>
+</body>
+</html>
